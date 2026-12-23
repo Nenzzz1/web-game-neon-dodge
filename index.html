@@ -1,0 +1,233 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Neon Dodger — браузерная аркадная веб-игра. Уклоняйся от астероидов, собирай кристаллы и ставь рекорды.">
+  <title>Neon Dodger — веб-игра</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Декоративный фон -->
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <!-- ==================== СТАРТОВЫЙ ЭКРАН ==================== -->
+    <section class="screen screen--active" id="screen-start">
+      <div class="panel panel--start">
+        <p class="eyebrow">Браузерная аркада</p>
+        <h1 class="game-title">
+          <span class="game-title__top">NEON</span>
+          <span class="game-title__bottom">DODGER</span>
+        </h1>
+        <p class="game-tagline">Уклоняйся от астероидов. Собирай энергию. Выживи как можно дольше.</p>
+
+        <div class="rules-card">
+          <h2 class="rules-card__title">Правила и управление</h2>
+          <ul class="rules-list">
+            <li><span class="rules-key">← → / A D</span><span class="rules-desc">движение корабля</span></li>
+            <li><span class="rules-key">↑ ↓ / W S</span><span class="rules-desc">движение вверх/вниз</span></li>
+            <li><span class="rules-key">Пробел / Esc</span><span class="rules-desc">пауза</span></li>
+            <li><span class="rules-key">Тач / мышь</span><span class="rules-desc">управление на мобильных</span></li>
+          </ul>
+          <p class="rules-note"><span class="dot dot--cyan"></span> Кристалл: +100 очков &nbsp;&nbsp; <span class="dot dot--red"></span> Астероид: −1 жизнь<br><span style="color:#8a8fa3;">Цель: набирайте очки и достигните 10 уровня.</span></p>
+        </div>
+
+        <div class="difficulty-block">
+          <p class="difficulty-label">Уровень сложности</p>
+          <div class="difficulty-options" id="difficulty-options">
+            <button class="diff-btn" data-difficulty="easy" type="button">
+              <span class="diff-btn__name">Новичок</span>
+              <span class="diff-btn__meta">5 жизней · медленно</span>
+            </button>
+            <button class="diff-btn diff-btn--active" data-difficulty="normal" type="button">
+              <span class="diff-btn__name">Пилот</span>
+              <span class="diff-btn__meta">3 жизни · стандарт</span>
+            </button>
+            <button class="diff-btn" data-difficulty="hard" type="button">
+              <span class="diff-btn__name">Ас</span>
+              <span class="diff-btn__meta">2 жизни · быстро</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btn-start" type="button">
+          <span class="btn-primary__icon" aria-hidden="true">▶</span>
+          Начать игру
+        </button>
+
+        <div class="start-footer">
+          <p class="start-footer__hint">Лучший результат: <span id="start-best">0</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ИГРОВОЙ ЭКРАН ==================== -->
+    <section class="screen" id="screen-game" aria-label="Игровой экран">
+      <div class="game-shell">
+        <header class="hud">
+          <div class="hud__left">
+            <div class="hud-brand">
+              <span class="hud-brand__neon">NEON</span><span class="hud-brand__dodge">DODGER</span>
+            </div>
+          </div>
+          <div class="hud__stats">
+            <div class="stat">
+              <span class="stat__label">Счёт</span>
+              <span class="stat__value" id="hud-score">0</span>
+            </div>
+            <div class="stat">
+              <span class="stat__label">Рекорд</span>
+              <span class="stat__value stat__value--accent" id="hud-best">0</span>
+            </div>
+            <div class="stat">
+              <span class="stat__label">Уровень</span>
+              <span class="stat__value" id="hud-level">1</span>
+            </div>
+            <div class="stat">
+              <span class="stat__label">Жизни</span>
+              <span class="stat__value stat__value--lives" id="hud-lives">❤❤❤</span>
+            </div>
+            <div class="stat">
+              <span class="stat__label">Время</span>
+              <span class="stat__value" id="hud-time">0:00</span>
+            </div>
+            <div class="stat">
+              <span class="stat__label">Энергия</span>
+              <span class="stat__value stat__value--accent" id="hud-energy-top">0</span>
+            </div>
+          </div>
+          <div class="hud__right">
+            <button class="btn-icon" id="btn-mute" type="button" aria-label="Звук" title="Вкл/выкл звук">
+              <svg id="icon-sound" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.47 4.47 0 0 0 16.5 12zm-2.5-8.5v2.06c2.89.86 5 3.54 5 6.44s-2.11 5.58-5 6.44v2.06c4.01-.91 7-4.49 7-8.5s-2.99-7.59-7-8.5z"/>
+              </svg>
+            </button>
+            <button class="btn-icon" id="btn-pause" type="button" aria-label="Пауза" title="Пауза (Esc)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="4" width="3.2" height="16" rx="1"/>
+                <rect x="14.8" y="4" width="3.2" height="16" rx="1"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="game-canvas" width="960" height="600" aria-label="Игровое поле: корабль уклоняется от астероидов" role="img"></canvas>
+          <div class="canvas-vignette" aria-hidden="true"></div>
+          <div class="level-banner" id="level-banner" aria-live="polite"></div>
+          <div class="buff-strip" id="buff-strip" aria-live="polite"></div>
+        </div>
+
+        <div class="game-bottom">
+          <div class="inventory-panel" id="inventory-panel">
+            <div class="inventory-panel__head">
+              <span class="inventory-panel__title">Инвентарь / Крафт</span>
+              <span class="inventory-panel__res">Энергия: <strong id="hud-energy">0</strong></span>
+            </div>
+            <div class="inventory-items">
+              <button class="inv-btn" id="craft-shield" type="button" title="Щит: 3 энергии, 6 сек">
+                <span class="inv-btn__icon">🛡</span>
+                <span class="inv-btn__name">Щит</span>
+                <span class="inv-btn__cost">3⚡</span>
+              </button>
+              <button class="inv-btn" id="craft-boost" type="button" title="Ускорение: 2 энергии, 5 сек">
+                <span class="inv-btn__icon">⚡</span>
+                <span class="inv-btn__name">Буст</span>
+                <span class="inv-btn__cost">2⚡</span>
+              </button>
+              <button class="inv-btn" id="craft-double" type="button" title="Двойные очки: 4 энергии, 8 сек">
+                <span class="inv-btn__icon">✦</span>
+                <span class="inv-btn__name">x2 Очки</span>
+                <span class="inv-btn__cost">4⚡</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="audio-panel">
+            <div class="audio-panel__title">Звук</div>
+            <label class="audio-row"><span>Музыка</span><input type="range" id="vol-music" min="0" max="100" value="35"></label>
+            <label class="audio-row"><span>Эффекты</span><input type="range" id="vol-sfx" min="0" max="100" value="60"></label>
+          </div>
+        </div>
+
+        <div class="mobile-controls" id="mobile-controls" aria-label="Сенсорное управление">
+          <div class="joystick" id="joystick" aria-label="Виртуальный джойстик">
+            <div class="joystick__base">
+              <div class="joystick__stick" id="joystick-stick"></div>
+            </div>
+            <p class="joystick__label">Джойстик</p>
+          </div>
+          <p class="mobile-controls__hint">Джойстик или ведите пальцем по полю</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ПАУЗА (оверлей) ==================== -->
+    <div class="overlay" id="overlay-pause" aria-hidden="true">
+      <div class="panel panel--overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <p class="eyebrow">Игра приостановлена</p>
+        <h2 class="overlay-title" id="pause-title">Пауза</h2>
+        <p class="overlay-text">Дыши. Астероиды подождут.</p>
+        <div class="overlay-actions">
+          <button class="btn-primary" id="btn-resume" type="button">Продолжить</button>
+          <button class="btn-secondary" id="btn-quit" type="button">В меню</button>
+        </div>
+        <p class="overlay-hint">Подсказка: нажмите <kbd>Esc</kbd> или <kbd>Пробел</kbd></p>
+      </div>
+    </div>
+
+    <!-- ==================== GAME OVER (оверлей) ==================== -->
+    <div class="overlay" id="overlay-gameover" aria-hidden="true">
+      <div class="panel panel--overlay panel--gameover" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+        <p class="eyebrow eyebrow--danger">Полёт окончен</p>
+        <h2 class="overlay-title overlay-title--danger" id="gameover-title">Game Over</h2>
+        <div class="result-card">
+          <div class="result-row">
+            <span class="result-label">Ваш счёт</span>
+            <span class="result-value" id="result-score">0</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Лучший рекорд</span>
+            <span class="result-value result-value--accent" id="result-best">0</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Уровень</span>
+            <span class="result-value" id="result-level">1</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Время в полёте</span>
+            <span class="result-value" id="result-time">0:00</span>
+          </div>
+        </div>
+        <p class="new-record" id="new-record" aria-live="polite"></p>
+
+        <div class="leaderboard">
+          <h3 class="leaderboard__title">Таблица рекордов (Топ-5)</h3>
+          <ol class="leaderboard__list" id="leaderboard-list">
+            <!-- Заполняется из JS -->
+          </ol>
+        </div>
+
+        <div class="overlay-actions">
+          <button class="btn-primary" id="btn-restart" type="button">Играть снова</button>
+          <button class="btn-secondary" id="btn-menu" type="button">В меню</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>Neon Dodger</span>
+      <span class="site-footer__sep">·</span>
+      <span>Учебная практика ПМ.01</span>
+      <span class="site-footer__sep">·</span>
+      <span>HTML5 + CSS3 + JS</span>
+    </footer>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
